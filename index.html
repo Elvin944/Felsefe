@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Termin çək">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Termin çək: fəlsəfə və psixologiya</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#0d0d0d;--line:#2a0a0c;--red:#e0151f;--red2:#ff4b53;--txt:#f2f2f2;--mute:#9a9a9a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--mute);font-size:.9rem;margin:0 0 18px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;padding:10px 6px;background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:8px;font-size:.95rem;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 18px;text-align:center}
+.cat{display:inline-block;font-size:.85rem;color:var(--red2);border:1px solid var(--red);border-radius:99px;padding:2px 12px;margin-bottom:14px}
+.term{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,9vw,3rem);line-height:1.15;margin:0 0 6px;color:#fff;overflow-wrap:anywhere}
+.hint{color:var(--mute);margin:0}
+.draw{width:100%;margin-top:16px;padding:16px;background:var(--red);color:#fff;border:0;border-radius:12px;font-size:1.1rem;font-weight:600;cursor:pointer}
+.draw:active{background:#b30f17}
+button:focus-visible,a:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+.guide{margin-top:18px;display:none}
+.guide.on{display:block}
+.guide h2{font-size:1rem;margin:0 0 10px;color:var(--red2);font-weight:600}
+.guide ol{margin:0;padding-left:20px}
+.guide li{margin-bottom:8px}
+.search{display:block;text-align:center;margin:14px 0;padding:12px;border:1px solid var(--red);border-radius:10px;color:var(--txt);text-decoration:none}
+.timer{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.time{font-family:Georgia,serif;font-size:1.8rem;color:var(--red2);font-variant-numeric:tabular-nums}
+.timer select,.timer button{background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.95rem}
+.timer button{cursor:pointer;border-color:var(--red)}
+.count{color:var(--mute);font-size:.85rem;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>Termin çək</h1>
+<p class="sub">Təsadüfi termin çıxır. Özün araşdır, sonra öz sözünlə izah et.</p>
+
+<div class="tabs" role="group" aria-label="Sahə seçimi">
+<button data-f="all" aria-pressed="true">Hamısı</button>
+<button data-f="f" aria-pressed="false">Fəlsəfə</button>
+<button data-f="p" aria-pressed="false">Psixologiya</button>
+</div>
+
+<section class="card" aria-live="polite">
+<span class="cat" id="cat">Hazırsan?</span>
+<h2 class="term" id="term">Termin çək</h2>
+<p class="hint" id="hint">Düyməyə bas, termin çıxsın.</p>
+</section>
+
+<button class="draw" id="draw">Termin çək</button>
+
+<section class="guide" id="guide">
+<h2>Bu termini belə işlə</h2>
+<ol>
+<li>Sadə tərifini tap. Bir cümlə yaz.</li>
+<li>Bir real nümunə tap.</li>
+<li>Kim irəli sürüb və ya ona qarşı çıxan fikir nədir? Bunu yoxla.</li>
+<li>Qeydləri bağla və ucadan izah et.</li>
+</ol>
+<a class="search" id="search" target="_blank" rel="noopener noreferrer" href="#">Bu termini internetdə axtar</a>
+<div class="timer">
+<span class="time" id="time">10:00</span>
+<select id="mins" aria-label="Araşdırma müddəti">
+<option value="5">5 dəq</option>
+<option value="10" selected>10 dəq</option>
+<option value="15">15 dəq</option>
+<option value="30">30 dəq</option>
+</select>
+<button id="go">Başla</button>
+</div>
+</section>
+
+<p class="count" id="count"></p>
+</main>
+
+<script>
+var F=["Ontologiya","Epistemologiya","Metafizika","Etika","Estetika","Məntiq","Fenomenologiya","Ekzistensializm","Stoisizm","Skeptisizm","Empirizm","Rasionalizm","Pozitivizm","Pragmatizm","Utilitarizm","Deontologiya","Dialektika","İdealizm","Materializm","Nihilizm","Absurd","Determinizm","Azad iradə","Dualizm","Hedonizm","Epikurçuluq","Sinizm","Relyativizm","Sosial müqavilə","Kateqorik imperativ","Platonun mağara təmsili","Apriori və aposteriori","Hermenevtika","Strukturalizm","Postmodernizm","Dekonstruksiya","Solipsizm","Okkam ülgücü","Tabula rasa","Əxlaqi relyativizm","Səbəbiyyət","Substansiya","Transsendentallıq","Ali xeyir","Evdaimoniya","Fərdiyyətçilik","Kollektivizm","İnsan təbiəti","Mütləq həqiqət","Şüur problemi"];
+var P=["Koqnitiv dissonans","Təsdiq meyli","Haloy effekti","Dunninq-Kruger effekti","Şərtləndirmə","Klassik şərtləndirmə","Operant şərtləndirmə","Maslounun ehtiyaclar iyerarxiyası","Şüursuzluq","Müdafiə mexanizmləri","Proyeksiya","Sıxışdırma","Rasionallaşdırma","Transfer","Oedip kompleksi","Super-eqo","Eqo","Arxetiplər","Kollektiv şüursuzluq","İntroversiya və ekstraversiya","Böyük beşlik şəxsiyyət modeli","Bağlanma nəzəriyyəsi","Emosional intellekt","Öyrənilmiş çarəsizlik","Özünü gerçəkləşdirmə","Axın halı","Müşahidə yolu ilə öyrənmə","Konformizm","İtaət və Milqrem təcrübəsi","Kənar müşahidəçi effekti","Özünü doğruldan proqnoz","Fundamental atribusiya xətası","Lövbər effekti","İtkidən qaçınma","Sürü davranışı","Qrup düşüncəsi","Stereotip","Yaddaşın növləri","Unutma əyrisi","Diqqət","Stress","Emosional tükənmə","Panika pozuntusu","Narahatlıq pozuntusu","Depressiya","Koqnitiv-davranış terapiyası","Empatiya","Daxili və xarici motivasiya","İmpostor sindromu","Psixoloji dayanıqlılıq"];
+var items=F.map(function(t){return{t:t,c:"f"}}).concat(P.map(function(t){return{t:t,c:"p"}}));
+var filter="all",seen={all:[],f:[],p:[]},timer=null,left=600,running=false;
+var $=function(id){return document.getElementById(id)};
+
+function pool(){return items.filter(function(x){return(filter==="all"||x.c===filter)&&seen[filter].indexOf(x.t)<0})}
+function total(){return items.filter(function(x){return filter==="all"||x.c===filter}).length}
+function draw(){
+  var p=pool();
+  if(!p.length){seen[filter]=[];p=pool()}
+  var x=p[Math.floor(Math.random()*p.length)];
+  seen[filter].push(x.t);
+  $("cat").textContent=x.c==="f"?"Fəlsəfə":"Psixologiya";
+  $("term").textContent=x.t;
+  $("hint").textContent="Bu termini araşdır və izah et.";
+  $("search").href="https://www.google.com/search?q="+encodeURIComponent(x.t+" nədir");
+  $("guide").className="guide on";
+  $("draw").textContent="Başqa termin çək";
+  resetTimer();
+  $("count").textContent="Çəkilən: "+seen[filter].length+" / "+total();
+}
+function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r}
+function resetTimer(){clearInterval(timer);running=false;left=parseInt($("mins").value,10)*60;$("time").textContent=fmt(left);$("go").textContent="Başla"}
+function toggle(){
+  if(running){clearInterval(timer);running=false;$("go").textContent="Davam et";return}
+  running=true;$("go").textContent="Dayandır";
+  timer=setInterval(function(){
+    left--;$("time").textContent=fmt(Math.max(left,0));
+    if(left<=0){clearInterval(timer);running=false;$("go").textContent="Başla";$("time").textContent="Vaxt bitdi";left=parseInt($("mins").value,10)*60}
+  },1000);
+}
+$("draw").onclick=draw;
+$("go").onclick=toggle;
+$("mins").onchange=resetTimer;
+Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){
+  b.onclick=function(){
+    filter=b.getAttribute("data-f");
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(o){o.setAttribute("aria-pressed",o===b?"true":"false")});
+    $("count").textContent="Cəmi: "+total()+" termin";
+  };
+});
+$("count").textContent="Cəmi: "+total()+" termin";
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
